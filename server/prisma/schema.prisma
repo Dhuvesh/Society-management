@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  OWNER
+  TENANT
+  SECURITY
+}
+
+enum ResidentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  BLOCKED
+  MOVED_OUT
+}
+
+enum FlatStatus {
+  VACANT
+  OCCUPIED
+  RENTED
+}
+
+model Resident {
+  id        String @id @default(uuid())
+  name      String
+  email     String @unique
+  phone     String
+  password  String
+
+  role       Role @default(OWNER)
+  status     ResidentStatus @default(PENDING)
+
+  flatId     String?
+  flat       Flat? @relation(fields: [flatId], references: [id])
+
+  vehicles      Vehicle[]
+  familyMembers FamilyMember[]
+  documents     Document[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Flat {
+  id      String @id @default(uuid())
+  wing    String
+  flatNo  String
+  floor   Int
+  type    String
+
+  status FlatStatus @default(VACANT)
+
+  residents Resident[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([wing, flatNo])
+}
+
+model Vehicle {
+  id            String @id @default(uuid())
+  vehicleNumber String @unique
+  vehicleType   String
+  parkingSlot   String?
+
+  residentId String
+  resident   Resident @relation(fields: [residentId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model FamilyMember {
+  id       String @id @default(uuid())
+  name     String
+  relation String
+  age      Int?
+  phone    String?
+
+  residentId String
+  resident   Resident @relation(fields: [residentId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Document {
+  id           String @id @default(uuid())
+  documentType String
+  documentUrl  String
+
+  residentId String
+  resident   Resident @relation(fields: [residentId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
